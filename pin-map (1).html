@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>나의 여행 핀 지도</title>
+<style>
+ body{margin:0;padding:12px;font-family:sans-serif;background:#fff;color:#222;text-align:center}
+ svg{width:100%;max-width:560px;max-height:82vh;cursor:crosshair;background:#cfe8f7;border:2px solid #456;touch-action:none;user-select:none}
+ polygon{stroke:#555;stroke-width:1.5}
+ #gu polygon{fill:#fff8e1;stroke:#777;stroke-width:1;vector-effect:non-scaling-stroke}
+ #gu text{fill:#222}
+ text{paint-order:stroke;stroke:#fff;stroke-width:3px;stroke-linejoin:round;font-weight:bold;font-size:15px;text-anchor:middle;pointer-events:none}
+ .pin{cursor:pointer;fill:#e53935;stroke:#fff;stroke-width:1.5}
+</style>
+</head>
+<body>
+<h2>나의 여행 핀 지도</h2>
+<p>지도를 누르면 핀이 꽂히고, 핀을 누르면 지워져요. <b id="count"></b></p>
+<p id="warn"></p>
+<p id="info">구 경계를 불러오는 중…</p>
+<div><button id="in">＋ 확대</button> <button id="out">－ 축소</button> <button id="reset">전체 보기</button></div>
+<svg id="map" viewBox="0 0 570 1030">
+<polygon data-name="경기도" fill="#ffd6d6" points="112.5,175.8 150.0,138.8 180.0,86.9 240.0,120.2 247.5,157.3 247.5,203.5 277.5,249.8 277.5,296.0 225.0,327.5 142.5,342.3 135.0,296.0 105.0,268.3 112.5,212.7"/>
+<polygon data-name="강원도" fill="#d8efd3" points="180.0,86.9 270.0,77.7 367.5,25.9 405.0,101.7 472.5,194.2 517.5,286.7 522.0,314.5 457.5,314.5 390.0,314.5 322.5,286.7 277.5,296.0 277.5,249.8 247.5,203.5 247.5,157.3 240.0,120.2"/>
+<polygon data-name="충청북도" fill="#fff0c2" points="277.5,296.0 322.5,286.7 390.0,314.5 330.0,360.8 300.0,416.2 322.5,471.7 292.5,508.8 255.0,490.2 240.0,444.0 217.5,388.5 225.0,327.5"/>
+<polygon data-name="충청남도" fill="#dbe7ff" points="142.5,342.3 225.0,327.5 217.5,388.5 240.0,444.0 255.0,490.2 217.5,490.2 150.0,490.2 120.0,508.8 97.5,444.0 75.0,416.2 37.5,379.2 75.0,333.0 112.5,333.0"/>
+<polygon data-name="전라북도" fill="#eadcff" points="120.0,508.8 150.0,490.2 217.5,490.2 255.0,490.2 292.5,508.8 262.5,564.2 255.0,629.0 187.5,619.8 127.5,610.5 82.5,610.5 90.0,582.7 112.5,555.0"/>
+<polygon data-name="전라남도" fill="#ffe0c7" points="82.5,610.5 127.5,610.5 187.5,619.8 255.0,629.0 262.5,647.5 277.5,703.0 277.5,758.5 232.5,795.5 180.0,786.2 127.5,804.8 90.0,823.3 52.5,777.0 67.5,730.8 37.5,684.5 67.5,656.7"/>
+<polygon data-name="경상북도" fill="#d2f1f1" points="390.0,314.5 457.5,314.5 522.0,314.5 532.5,397.7 525.0,490.2 552.0,494.0 532.5,573.5 457.5,564.2 397.5,545.8 322.5,536.5 292.5,508.8 322.5,471.7 300.0,416.2 330.0,360.8"/>
+<polygon data-name="경상남도" fill="#fbdcec" points="292.5,508.8 322.5,536.5 397.5,545.8 457.5,564.2 532.5,573.5 517.5,629.0 472.5,684.5 405.0,675.2 375.0,721.5 322.5,703.0 277.5,703.0 262.5,647.5 255.0,629.0 262.5,564.2"/>
+<polygon data-name="제주도" fill="#e4f5c8" points="37.5,999.0 67.5,971.2 120.0,960.1 157.5,978.6 142.5,1008.3 97.5,1021.2 52.5,1023.1"/>
+<polygon data-name="서울" fill="#ffb74d" points="192.0,220.1 188.2,209.1 177.7,200.9 163.5,198.0 149.2,200.9 138.7,209.1 135.0,220.1 138.7,231.2 149.2,239.4 163.5,242.4 177.7,239.4 188.2,231.2"/>
+<polygon data-name="인천" fill="#ffb74d" points="130.5,236.8 128.1,225.7 121.5,217.6 112.5,214.6 103.5,217.6 96.9,225.7 94.5,236.8 96.9,247.9 103.5,256.0 112.5,259.0 121.5,256.0 128.1,247.9"/>
+<polygon data-name="세종" fill="#ffb74d" points="217.5,405.1 215.7,393.1 210.8,384.2 204.0,381.1 197.2,384.2 192.3,393.1 190.5,405.1 192.3,417.2 197.2,426.1 204.0,429.2 210.8,426.1 215.7,417.2"/>
+<polygon data-name="대전" fill="#ffb74d" points="240.0,445.8 237.7,434.8 231.7,426.6 223.5,423.6 215.2,426.6 209.2,434.8 207.0,445.8 209.2,456.9 215.2,465.1 223.5,468.1 231.7,465.1 237.7,456.9"/>
+<polygon data-name="광주" fill="#ffb74d" points="162.0,666.0 159.1,657.7 151.5,651.6 141.0,649.3 130.5,651.6 122.8,657.7 120.0,666.0 122.8,674.3 130.5,680.4 141.0,682.6 151.5,680.4 159.1,674.3"/>
+<polygon data-name="대구" fill="#ffb74d" points="427.5,536.5 423.9,522.6 414.0,512.5 400.5,508.8 387.0,512.5 377.1,522.6 373.5,536.5 377.1,550.4 387.0,560.6 400.5,564.2 414.0,560.6 423.9,550.4"/>
+<polygon data-name="울산" fill="#ffb74d" points="531.0,593.9 527.0,581.8 516.0,572.9 501.0,569.8 486.0,572.9 475.1,581.8 471.0,593.9 475.1,605.9 486.0,614.8 501.0,617.9 516.0,614.8 527.0,605.9"/>
+<polygon data-name="부산" fill="#ffb74d" points="498.0,662.3 494.5,651.2 485.2,643.1 472.5,640.1 459.7,643.1 450.4,651.2 447.0,662.3 450.4,673.4 459.7,681.5 472.5,684.5 485.2,681.5 494.5,673.4"/>
+<text x="217.5" y="222.0">경기도</text>
+<text x="360.0" y="194.2">강원도</text>
+<text x="292.5" y="370.0">충청북도</text>
+<text x="135.0" y="416.2">충청남도</text>
+<text x="187.5" y="564.2">전라북도</text>
+<text x="150.0" y="703.0">전라남도</text>
+<text x="427.5" y="444.0">경상북도</text>
+<text x="352.5" y="638.3">경상남도</text>
+<text x="97.5" y="993.4">제주도</text>
+<text x="163.5" y="224.8">서울</text>
+<text x="112.5" y="241.4">인천</text>
+<text x="204.0" y="409.8">세종</text>
+<text x="223.5" y="450.5">대전</text>
+<text x="141.0" y="670.6">광주</text>
+<text x="400.5" y="541.1">대구</text>
+<text x="501.0" y="598.5">울산</text>
+<text x="472.5" y="666.9">부산</text>
+<g id="real"></g><g id="gu" style="display:none"></g><g id="pins"></g>
+</svg>
+<script>
+const map=document.getElementById('map'), layer=document.getElementById('pins');
+let pins=[];
+try{pins=JSON.parse(localStorage.getItem('pins'))||[]}catch{}
+function save(){
+  try{localStorage.setItem('pins',JSON.stringify(pins))}
+  catch{document.getElementById('warn').textContent='⚠️ 이 창에서는 저장이 안 돼요. 새로고침하면 핀이 사라져요.'}
+}
+function draw(){
+  layer.replaceChildren();
+  pins.forEach((p,i)=>{
+    const e=document.createElementNS('http://www.w3.org/2000/svg','path');
+    e.setAttribute('d','M0 0C-3-8-9-12-9-19a9 9 0 1 1 18 0C9-12 3-8 0 0Z');
+    e.setAttribute('transform',`translate(${p.x} ${p.y}) scale(${Math.max(view[2]/570,.08)})`);
+    e.setAttribute('class','pin');
+    e.onclick=ev=>{ev.stopPropagation();pins.splice(i,1);save();draw()};
+    layer.append(e);
+  });
+  document.getElementById('count').textContent=`핀 ${pins.length}개`;
+}
+let view=[0,0,570,1030], last=null, start=null, dragged=false;
+const pt=e=>new DOMPoint(e.clientX,e.clientY).matrixTransform(map.getScreenCTM().inverse());
+function zoom(f,c={x:view[0]+view[2]/2,y:view[1]+view[3]/2}){
+  const w=Math.min(570,Math.max(570/25,view[2]*f)), k=w/view[2];
+  view=w===570?[0,0,570,1030]:[c.x-(c.x-view[0])*k,c.y-(c.y-view[1])*k,w,view[3]*k];
+  map.setAttribute('viewBox',view.join(' '));detail();
+}
+document.getElementById('in').onclick=()=>zoom(1/1.5);
+document.getElementById('out').onclick=()=>zoom(1.5);
+document.getElementById('reset').onclick=()=>zoom(100);
+map.addEventListener('wheel',e=>{e.preventDefault();zoom(e.deltaY<0?0.8:1.25,pt(e))},{passive:false});
+map.onpointerdown=e=>{start=last={x:e.clientX,y:e.clientY};dragged=false};
+map.onpointermove=e=>{
+  if(!start||!e.buttons)return;
+  if(Math.hypot(e.clientX-start.x,e.clientY-start.y)>6)dragged=true;
+  if(dragged){
+    const s=map.getScreenCTM().a;
+    view[0]-=(e.clientX-last.x)/s;view[1]-=(e.clientY-last.y)/s;
+    map.setAttribute('viewBox',view.join(' '));
+  }
+  last={x:e.clientX,y:e.clientY};
+};
+map.onpointerup=map.onpointercancel=()=>{start=null};
+map.onclick=e=>{
+  if(dragged||!e.target.dataset.name)return;
+  const p=new DOMPoint(e.clientX,e.clientY).matrixTransform(map.getScreenCTM().inverse());
+  pins.push({x:p.x,y:p.y,region:e.target.dataset.name});save();draw();
+};
+
+const gu=document.getElementById('gu'), info=document.getElementById('info');
+function detail(){
+  const show=view[2]<300&&gu.childElementCount>0;
+  gu.style.display=show?'':'none';
+  map.querySelectorAll(':scope > text').forEach(t=>t.style.display=show?'none':'');
+  gu.querySelectorAll('text').forEach(t=>t.style.fontSize=(13*view[2]/map.clientWidth)+'px');
+  draw();
+}
+function node(tag,attrs){
+  const e=document.createElementNS('http://www.w3.org/2000/svg',tag);
+  for(const k in attrs)e.setAttribute(k,attrs[k]);
+  return e;
+}
+function build(geo){
+  const shapes=[], labels=[];
+  for(const f of geo.features){
+    const g=f.geometry, name=f.properties.name;
+    const polys=g.type==='Polygon'?[g.coordinates]:g.coordinates;
+    let big=[];
+    for(const poly of polys){
+      const pts=poly[0].map(([lo,la])=>[(lo-125.9)*150,(38.75-la)*185]);
+      if(pts.length>big.length)big=pts;
+      shapes.push(node('polygon',{points:pts.join(' '),'data-name':name}));
+    }
+    const xs=big.map(p=>p[0]), ys=big.map(p=>p[1]);
+    const t=node('text',{x:(Math.min(...xs)+Math.max(...xs))/2,y:(Math.min(...ys)+Math.max(...ys))/2});
+    t.textContent=name;labels.push(t);
+  }
+  gu.replaceChildren(...shapes,...labels);
+  info.textContent='확대하면 구·시·군 이름이 나와요.';
+  detail();
+}
+const BASE='https://cdn.jsdelivr.net/gh/southkorea/southkorea-maps@master/kostat/';
+async function loadGu(){
+  for(const path of ['2018/json/skorea-municipalities-2018-geo.json','2013/json/skorea_municipalities_geo_simple.json']){
+    try{const r=await fetch(BASE+path);if(r.ok)return build(await r.json())}catch{}
+  }
+  info.textContent='⚠️ 구 경계를 불러오지 못했어요.';
+}
+map.addEventListener('click',e=>{if(!dragged&&e.target.dataset.name)info.textContent='선택한 곳: '+e.target.dataset.name});
+// 실제 시·도 경계를 받으면 손그림을 교체
+async function loadSido(){
+  try{
+    const r=await fetch(BASE+'2018/json/skorea-provinces-2018-geo.json');
+    if(!r.ok)return;
+    const shapes=[];
+    for(const f of (await r.json()).features){
+      const g=f.geometry, name=f.properties.name;
+      const old=[...map.querySelectorAll(':scope > polygon')].find(p=>name.startsWith(p.dataset.name.slice(0,2))&&(name.length<4||!name.endsWith('도')||name.slice(-2,-1)===p.dataset.name.slice(-2,-1)||!/[남북]도$/.test(name)));
+      const alias={'충청북':'충청북도','충청남':'충청남도','전라북':'전라북도','전라남':'전라남도','경상북':'경상북도','경상남':'경상남도'}[name.slice(0,3)];
+      const src=alias?map.querySelector(`:scope > polygon[data-name="${alias}"]`):old;
+      for(const poly of g.type==='Polygon'?[g.coordinates]:g.coordinates)
+        shapes.push(node('polygon',{points:poly[0].map(([lo,la])=>(lo-125.9)*150+','+(38.75-la)*185).join(' '),'data-name':name,fill:src?src.getAttribute('fill'):'#eee'}));
+    }
+    if(!shapes.length)return;
+    map.querySelectorAll(':scope > polygon').forEach(p=>p.remove());
+    document.getElementById('real').replaceChildren(...shapes);
+  }catch{}
+}
+save();draw();loadGu();loadSido();
+</script>
+</body>
+</html>
